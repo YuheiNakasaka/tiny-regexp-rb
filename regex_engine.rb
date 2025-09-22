@@ -85,4 +85,25 @@ class RegexEngine
       "(#{@nfa1}|#{@nfa2})"
     end
   end
+
+  # クリーネ閉包(いわゆる繰り返し)
+  class Repeat < NFA
+    attr_accessor :nfa
+
+    def initialize(nfa)
+      @nfa = nfa
+      @start = State.new
+      @accept = State.new
+
+      @start.add_transition(nil, @nfa.start)
+      @nfa.accept.add_transition(nil, @accept)
+      @nfa.accept.add_transition(nil, @start)
+      @accept.is_final = true
+      super(@start, @accept)
+    end
+
+    def to_s
+      "#{@nfa}*"
+    end
+  end
 end
