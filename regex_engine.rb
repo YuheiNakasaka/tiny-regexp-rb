@@ -35,10 +35,34 @@ class RegexEngine
       @start.add_transition(@char, @accept)
       super(@start, @accept)
     end
+
+    def to_s
+      "#{@char}"
+    end
+  end
+
+  class Concat < NFA
+    attr_accessor :left, :right
+
+    def initialize(left, right)
+      @left = left
+      @right = right
+      @left.accept.is_final = false
+      @left.accept.add_transition(nil, @right.start)
+      super(@left.start, @right.accept)
+    end
+
+    def to_s
+      "#{@left}#{@right}"
+    end
   end
 
   def run
-    puts Char.new('a').inspect
+    # a
+    puts Char.new('a')
+
+    # ab
+    puts Concat.new(Char.new('a'), Char.new('b'))
   end
 end
 
