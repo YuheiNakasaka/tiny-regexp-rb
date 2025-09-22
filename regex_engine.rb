@@ -104,4 +104,20 @@ class RegexEngine
       "#{@nfa}*"
     end
   end
+
+  # TODO: トークンの定義
+  class Token
+  end
+
+  # TODO: 正規表現 -> トークン列
+  class Lexer
+  end
+
+  # TODO: トークン列 -> NFA
+  class Parser
+  end
+
+  # TODO: NFA -> 受理するかどうか(≒文字列が正規表現にマッチするかどうか)
+  class Evaluator
+  end
 end
