@@ -16,4 +16,25 @@ class TestRegexEngine < Minitest::Test
       RegexEngine::Concat.new(RegexEngine::Char.new('b'), RegexEngine::Char.new('c'))
     ).to_s
   end
+
+  def test_or
+    assert_equal "(a|b)", RegexEngine::Or.new(RegexEngine::Char.new('a'), RegexEngine::Char.new('b')).to_s
+  end
+
+  def test_or_concat_chars
+    assert_equal "(a|bc)", RegexEngine::Or.new(
+      RegexEngine::Char.new('a'),
+      RegexEngine::Concat.new(RegexEngine::Char.new('b'), RegexEngine::Char.new('c'))
+    ).to_s
+  end
+
+  def test_multiple_or_chars
+    assert_equal "((a|b)|c)", RegexEngine::Or.new(
+      RegexEngine::Or.new(
+        RegexEngine::Char.new('a'),
+        RegexEngine::Char.new('b')
+      ),
+      RegexEngine::Char.new('c')
+    ).to_s
+  end
 end

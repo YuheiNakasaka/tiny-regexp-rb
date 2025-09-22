@@ -43,6 +43,7 @@ class RegexEngine
     end
   end
 
+  # 連結
   class Concat < NFA
     attr_accessor :left, :right
 
@@ -56,6 +57,32 @@ class RegexEngine
 
     def to_s
       "#{@left}#{@right}"
+    end
+  end
+
+  # 選択
+  class Or < NFA
+    attr_accessor :nfa1, :nfa2
+
+    def initialize(nfa1, nfa2)
+      @nfa1 = nfa1
+      @nfa2 = nfa2
+      @start = State.new
+      @accept = State.new
+      @accept.is_final = true
+
+      @nfa1.accept.is_final = false
+      @nfa1.accept.add_transition(nil, @accept)
+      @nfa2.accept.is_final = false
+      @nfa2.accept.add_transition(nil, @accept)
+
+      @start.add_transition(nil, @nfa1.start)
+      @start.add_transition(nil, @nfa2.start)
+      super(@start, @accept)
+    end
+
+    def to_s
+      "(#{@nfa1}|#{@nfa2})"
     end
   end
 end
