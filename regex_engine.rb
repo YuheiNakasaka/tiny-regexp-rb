@@ -1,3 +1,5 @@
+require 'minitest/autorun'
+
 class RegexEngine
   # NFAを構成する状態
   class State
@@ -56,14 +58,4 @@ class RegexEngine
       "#{@left}#{@right}"
     end
   end
-
-  def run
-    # a
-    puts Char.new('a')
-
-    # ab
-    puts Concat.new(Char.new('a'), Char.new('b'))
-  end
 end
-
-RegexEngine.new.run
