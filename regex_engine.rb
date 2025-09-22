@@ -1,5 +1,3 @@
-require 'minitest/autorun'
-
 class RegexEngine
   # NFAを構成する状態
   class State
@@ -31,11 +29,11 @@ class RegexEngine
 
     def initialize(char)
       @char = char
-      @start = State.new
-      @accept = State.new
-      @accept.is_final = true
-      @start.add_transition(@char, @accept)
-      super(@start, @accept)
+      start = State.new
+      accept = State.new
+      accept.is_final = true
+      start.add_transition(@char, accept)
+      super(start, accept)
     end
 
     def to_s
@@ -67,18 +65,18 @@ class RegexEngine
     def initialize(nfa1, nfa2)
       @nfa1 = nfa1
       @nfa2 = nfa2
-      @start = State.new
-      @accept = State.new
-      @accept.is_final = true
+      start = State.new
+      accept = State.new
+      accept.is_final = true
 
       @nfa1.accept.is_final = false
-      @nfa1.accept.add_transition(nil, @accept)
+      @nfa1.accept.add_transition(nil, accept)
       @nfa2.accept.is_final = false
-      @nfa2.accept.add_transition(nil, @accept)
+      @nfa2.accept.add_transition(nil, accept)
 
-      @start.add_transition(nil, @nfa1.start)
-      @start.add_transition(nil, @nfa2.start)
-      super(@start, @accept)
+      start.add_transition(nil, @nfa1.start)
+      start.add_transition(nil, @nfa2.start)
+      super(start, accept)
     end
 
     def to_s
@@ -92,14 +90,14 @@ class RegexEngine
 
     def initialize(nfa)
       @nfa = nfa
-      @start = State.new
-      @accept = State.new
+      start = State.new
+      accept = State.new
 
-      @start.add_transition(nil, @nfa.start)
-      @nfa.accept.add_transition(nil, @accept)
-      @nfa.accept.add_transition(nil, @start)
-      @accept.is_final = true
-      super(@start, @accept)
+      start.add_transition(nil, @nfa.start)
+      @nfa.accept.add_transition(nil, accept)
+      @nfa.accept.add_transition(nil, start)
+      accept.is_final = true
+      super(start, accept)
     end
 
     def to_s
