@@ -22,4 +22,24 @@ class RegexEngine
       @accept = accept_state
     end
   end
+
+  # 文字のNFA
+  class Char < NFA
+    attr_accessor :char
+
+    def initialize(char)
+      @char = char
+      @start = State.new
+      @accept = State.new
+      @accept.is_final = true
+      @start.add_transition(@char, @accept)
+      super(@start, @accept)
+    end
+  end
+
+  def run
+    puts Char.new('a').inspect
+  end
 end
+
+RegexEngine.new.run
