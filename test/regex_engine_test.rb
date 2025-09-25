@@ -49,4 +49,13 @@ class TestRegexEngine < Minitest::Test
   def test_repeat_or_chars
     assert_equal "(a|b)*", RegexEngine::Repeat.new(RegexEngine::Or.new(RegexEngine::Char.new('a'), RegexEngine::Char.new('b'))).to_s
   end
+
+  def test_token
+    assert_equal "type: a", RegexEngine::Token.new('type', 'a').to_s
+  end
+
+  def test_token_multiple_chars
+    assert_equal "type: value", RegexEngine::Token.new('type', 'value').to_s
+  end
+
 end

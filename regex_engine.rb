@@ -105,8 +105,18 @@ class RegexEngine
     end
   end
 
-  # TODO: トークンの定義
+  # トークンの定義
   class Token
+    attr_accessor :type, :value
+
+    def initialize(type, value)
+      @type = type
+      @value = value
+    end
+
+    def to_s
+      "#{@type}: #{@value}"
+    end
   end
 
   # TODO: 正規表現 -> トークン列
