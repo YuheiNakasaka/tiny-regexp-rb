@@ -58,4 +58,23 @@ class TestRegexEngine < Minitest::Test
     assert_equal "type: value", RegexEngine::Token.new('type', 'value').to_s
   end
 
+  def test_lexer
+    tokens = RegexEngine::Lexer.new("abc").tokenize
+    assert_equal 'char: a', tokens[0].to_s
+    assert_equal 'char: b', tokens[1].to_s
+    assert_equal 'char: c', tokens[2].to_s
+    assert_equal 'eof: ', tokens[3].to_s
+  end
+
+  def test_lexer_special_chars
+    tokens = RegexEngine::Lexer.new("a|b(c*)").tokenize
+    assert_equal 'char: a', tokens[0].to_s
+    assert_equal 'or: ', tokens[1].to_s
+    assert_equal 'char: b', tokens[2].to_s
+    assert_equal 'left_paren: ', tokens[3].to_s
+    assert_equal 'char: c', tokens[4].to_s
+    assert_equal 'repeat: ', tokens[5].to_s
+    assert_equal 'right_paren: ', tokens[6].to_s
+    assert_equal 'eof: ', tokens[7].to_s
+  end
 end

@@ -119,8 +119,37 @@ class RegexEngine
     end
   end
 
-  # TODO: 正規表現 -> トークン列
+  # 正規表現 -> トークン列
   class Lexer
+    SPECIAL_CHARS = {
+      '|' => :or,
+      '*' => :repeat,
+      '(' => :left_paren,
+      ')' => :right_paren,
+    }
+
+    def initialize(pattern)
+      @pattern = pattern
+      @pos = 0
+    end
+
+    def tokenize
+      tokens = []
+      while @pos < @pattern.length
+        char = @pattern[@pos]
+
+        if SPECIAL_CHARS.key?(char)
+          tokens << Token.new(SPECIAL_CHARS[char], nil)
+        else
+          tokens << Token.new(:char, char)
+        end
+
+        @pos += 1
+      end
+
+      tokens << Token.new(:eof, nil)
+      tokens
+    end
   end
 
   # TODO: トークン列 -> NFA
