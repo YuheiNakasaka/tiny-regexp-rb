@@ -11,6 +11,10 @@ class RegexEngine
     def add_transition(char, state)
       @transitions[char] << state
     end
+
+    def get_transitions(char)
+      @transitions[char]
+    end
   end
 
   # NFA = 開始状態(Q)と受理状態(F)を持てばOK
@@ -93,9 +97,11 @@ class RegexEngine
       start = State.new
       accept = State.new
 
+      start.add_transition(nil, accept)
       start.add_transition(nil, @nfa.start)
+      @nfa.accept.is_final = false
+      @nfa.accept.add_transition(nil, @nfa.start)
       @nfa.accept.add_transition(nil, accept)
-      @nfa.accept.add_transition(nil, start)
       accept.is_final = true
       super(start, accept)
     end
@@ -306,7 +312,54 @@ class RegexEngine
     end
   end
 
-  # TODO: NFA -> 受理するかどうか(≒文字列が正規表現にマッチするかどうか)
+  # NFA -> 受理するかどうか(≒文字列が正規表現にマッチするかどうか)
   class Evaluator
+    attr_accessor :nfa
+
+    def initialize(nfa)
+      @nfa = nfa
+    end
+
+    def match?(text)
+      return false if @nfa.nil?
+
+      current_states = epsilon_closure([@nfa.start])
+
+      text.each_char do |char|
+        next_states = Set.new
+        current_states.each do |state|
+          state.get_transitions(char).each do |next_state|
+            next_states.add(next_state)
+          end
+        end
+
+        current_states = epsilon_closure(next_states)
+
+        return false if current_states.empty?
+      end
+
+      current_states.any?(&:is_final)
+    end
+
+    private
+
+    # 到達可能な状態の集合 & 幅優先探索みたいな感じで実装する
+    def epsilon_closure(states)
+      closure = Set.new(states)
+      stack = states.to_a
+
+      while !stack.empty?
+        state = stack.pop
+
+        state.get_transitions(nil).each do |next_state|
+          unless closure.include?(next_state)
+            closure.add(next_state)
+            stack.push(next_state)
+          end
+        end
+      end
+
+      closure
+    end
   end
 end

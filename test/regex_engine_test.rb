@@ -120,4 +120,28 @@ class TestRegexEngine < Minitest::Test
     nfa = RegexEngine::ASTToNFA.new.build(ast)
     assert_equal '(a|ab)c', nfa.to_s
   end
+
+  def test_evaluator_pat0
+    tokens = RegexEngine::Lexer.new("(a|ab)c").tokenize
+    ast = RegexEngine::Parser.new(tokens).parse
+    nfa = RegexEngine::ASTToNFA.new.build(ast)
+    evaluator = RegexEngine::Evaluator.new(nfa)
+    assert_equal true, evaluator.match?("abc")
+    assert_equal true, evaluator.match?("ac")
+    assert_equal false, evaluator.match?("ab")
+    assert_equal false, evaluator.match?("a")
+    assert_equal false, evaluator.match?("c")
+  end
+
+  def test_evaluator_pat1
+    tokens = RegexEngine::Lexer.new("(a|ab)*c").tokenize
+    ast = RegexEngine::Parser.new(tokens).parse
+    nfa = RegexEngine::ASTToNFA.new.build(ast)
+    evaluator = RegexEngine::Evaluator.new(nfa)
+    assert_equal true, evaluator.match?("abc")
+    assert_equal true, evaluator.match?("ac")
+    assert_equal true, evaluator.match?("c")
+    assert_equal false, evaluator.match?("ab")
+    assert_equal false, evaluator.match?("a")
+  end
 end
