@@ -77,4 +77,34 @@ class TestRegexEngine < Minitest::Test
     assert_equal 'right_paren: ', tokens[6].to_s
     assert_equal 'eof: ', tokens[7].to_s
   end
+
+  def test_parser_pat1
+    tokens = RegexEngine::Lexer.new("(a|b)").tokenize
+    ast = RegexEngine::Parser.new(tokens).parse
+    assert_equal '(a|b)', ast.to_s
+  end
+
+  def test_parser_pat2
+    tokens = RegexEngine::Lexer.new("(a|bc)").tokenize
+    ast = RegexEngine::Parser.new(tokens).parse
+    assert_equal '(a|bc)', ast.to_s
+  end
+
+  def test_parser_pat3
+    tokens = RegexEngine::Lexer.new("(a*|bc)").tokenize
+    ast = RegexEngine::Parser.new(tokens).parse
+    assert_equal '(a*|bc)', ast.to_s
+  end
+
+  def test_parser_pat4
+    tokens = RegexEngine::Lexer.new("(a*|bc)*").tokenize
+    ast = RegexEngine::Parser.new(tokens).parse
+    assert_equal '(a*|bc)*', ast.to_s
+  end
+
+  def test_parser_pat5
+    tokens = RegexEngine::Lexer.new("(a|ab)c").tokenize
+    ast = RegexEngine::Parser.new(tokens).parse
+    assert_equal '(a|ab)c', ast.to_s
+  end
 end

@@ -152,8 +152,114 @@ class RegexEngine
     end
   end
 
-  # TODO: トークン列 -> NFA
+  class ASTNode
+    attr_accessor :type, :value, :left, :right
+
+    def initialize(type, value, left = nil, right = nil)
+      @type = type
+      @value = value
+      @left = left
+      @right = right
+    end
+
+    def to_s
+      case @type
+      when :char
+        value
+      when :concat
+        "#{@left}#{@right}"
+      when :or
+        "(#{@left}|#{@right})"
+      when :repeat
+        "#{@left}*"
+      else
+        raise "Unexpected type: #{@type}"
+      end
+    end
+  end
+
+  # トークン列 -> AST
+  # 再帰下降構文解析(https://www.sigbus.info/compilerbook#%E5%86%8D%E5%B8%B0%E4%B8%8B%E9%99%8D%E6%A7%8B%E6%96%87%E8%A7%A3%E6%9E%90)を使う
   class Parser
+    def initialize(tokens)
+      @tokens = tokens
+      @pos = 0
+    end
+
+    def parse
+      result = parse_or
+      if current_token.type != :eof
+        raise "Failed to parse"
+      end
+      result
+    end
+
+    private
+
+    def current_token
+      @tokens[@pos] || Token.new(:eof, nil)
+    end
+
+    def consume(expected_type = nil)
+      token = current_token
+      if expected_type && token.type != expected_type
+        raise "#{token.type} != #{expected_type}"
+      end
+      @pos += 1
+      token
+    end
+
+    def parse_or
+      left = parse_concat
+
+      while current_token.type == :or
+        consume(:or)
+        right = parse_concat
+        left = ASTNode.new(:or, nil, left, right)
+      end
+
+      left
+    end
+
+    def parse_concat
+      nodes = []
+
+      while [:char, :left_paren].include?(current_token.type)
+        nodes << parse_repeat
+      end
+
+      return nil if nodes.empty?
+
+      nodes.reduce do |left, right|
+        ASTNode.new(:concat, nil, left, right)
+      end
+    end
+
+    def parse_repeat
+      node = parse_atom
+
+      while current_token.type == :repeat
+        consume(:repeat)
+        node = ASTNode.new(:repeat, nil, node, nil)
+      end
+
+      node
+    end
+
+    def parse_atom
+      case current_token.type
+      when :char
+        char = consume(:char)
+        ASTNode.new(:char, char.value, nil, nil)
+      when :left_paren
+        consume(:left_paren)
+        node = parse_or
+        consume(:right_paren)
+        node
+      else
+        raise "Unexpected token: #{current_token.type}"
+      end
+    end
   end
 
   # TODO: NFA -> 受理するかどうか(≒文字列が正規表現にマッチするかどうか)
