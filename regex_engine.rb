@@ -362,4 +362,21 @@ class RegexEngine
       closure
     end
   end
+
+  def initialize(pattern)
+    @pattern = pattern
+    compile
+  end
+
+  def match?(text)
+    Evaluator.new(@nfa).match?(text)
+  end
+
+  private
+
+  def compile
+    tokens = Lexer.new(@pattern).tokenize
+    ast = Parser.new(tokens).parse
+    @nfa = ASTToNFA.new.build(ast)
+  end
 end

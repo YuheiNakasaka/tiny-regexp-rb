@@ -144,4 +144,20 @@ class TestRegexEngine < Minitest::Test
     assert_equal false, evaluator.match?("ab")
     assert_equal false, evaluator.match?("a")
   end
+
+  def test_regex_engine_pat0
+    assert_equal true, RegexEngine.new("(a|ab)c").match?("abc")
+    assert_equal true, RegexEngine.new("(a|ab)c").match?("ac")
+    assert_equal false, RegexEngine.new("(a|ab)c").match?("c")
+    assert_equal false, RegexEngine.new("(a|ab)c").match?("ab")
+    assert_equal false, RegexEngine.new("(a|ab)c").match?("a")
+  end
+
+  def test_regex_engine_pat1
+    assert_equal true, RegexEngine.new("(a|ab)*c").match?("abc")
+    assert_equal true, RegexEngine.new("(a|ab)*c").match?("ac")
+    assert_equal true, RegexEngine.new("(a|ab)*c").match?("c")
+    assert_equal false, RegexEngine.new("(a|ab)*c").match?("ab")
+    assert_equal false, RegexEngine.new("(a|ab)*c").match?("a")
+  end
 end
