@@ -262,6 +262,50 @@ class RegexEngine
     end
   end
 
+  # AST -> NFA
+  class ASTToNFA
+    # ただの木なので再帰的にDFSするだけ
+    def build(ast)
+      return nil if ast.nil?
+
+      case ast.type
+      when :char
+        build_char(ast)
+      when :concat
+        build_concat(ast.left, ast.right)
+      when :or
+        build_or(ast.left, ast.right)
+      when :repeat
+        build_repeat(ast.left)
+      else
+        raise "Unexpected type: #{ast.type}"
+      end
+    end
+
+    private
+
+    def build_char(ast)
+      Char.new(ast.value)
+    end
+
+    def build_concat(left, right)
+      left_nfa = build(left)
+      right_nfa = build(right)
+      Concat.new(left_nfa, right_nfa)
+    end
+
+    def build_or(left, right)
+      left_nfa = build(left)
+      right_nfa = build(right)
+      Or.new(left_nfa, right_nfa)
+    end
+
+    def build_repeat(left)
+      left_nfa = build(left)
+      Repeat.new(left_nfa)
+    end
+  end
+
   # TODO: NFA -> 受理するかどうか(≒文字列が正規表現にマッチするかどうか)
   class Evaluator
   end

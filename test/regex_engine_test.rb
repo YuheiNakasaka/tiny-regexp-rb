@@ -78,6 +78,12 @@ class TestRegexEngine < Minitest::Test
     assert_equal 'eof: ', tokens[7].to_s
   end
 
+  def test_parser_pat0
+    tokens = RegexEngine::Lexer.new("ab").tokenize
+    ast = RegexEngine::Parser.new(tokens).parse
+    assert_equal 'ab', ast.to_s
+  end
+
   def test_parser_pat1
     tokens = RegexEngine::Lexer.new("(a|b)").tokenize
     ast = RegexEngine::Parser.new(tokens).parse
@@ -106,5 +112,12 @@ class TestRegexEngine < Minitest::Test
     tokens = RegexEngine::Lexer.new("(a|ab)c").tokenize
     ast = RegexEngine::Parser.new(tokens).parse
     assert_equal '(a|ab)c', ast.to_s
+  end
+
+  def test_ast_to_nfa
+    tokens = RegexEngine::Lexer.new("(a|ab)c").tokenize
+    ast = RegexEngine::Parser.new(tokens).parse
+    nfa = RegexEngine::ASTToNFA.new.build(ast)
+    assert_equal '(a|ab)c', nfa.to_s
   end
 end
