@@ -1,0 +1,99 @@
+# TypeProf 0.30.1
+
+# regex_engine.rb
+class RegexEngine
+  class State
+    attr_accessor transitions: Hash[untyped, Array[RegexEngine::State]]
+    attr_accessor is_final: bool
+    def initialize: -> void
+    def add_transition: (nil, State) -> untyped
+    def get_transitions: (nil) -> untyped
+  end
+  class NFA
+    def start: -> State
+    def start=: (untyped) -> State
+    def accept: -> State
+    def accept=: (untyped) -> State
+    def initialize: (State, State) -> State
+  end
+  class Char < NFA
+    def char: -> nil
+    def char=: (untyped) -> nil
+    def initialize: (nil) -> State
+    def to_s: -> String
+  end
+  class Concat < NFA
+    def left: -> (Char | Concat | Or | Repeat)?
+    def left=: (untyped) -> (Char | Concat | Or | Repeat)?
+    def right: -> (Char | Concat | Or | Repeat)?
+    def right=: (untyped) -> (Char | Concat | Or | Repeat)?
+    def initialize: ((Char | Concat | Or | Repeat)?, (Char | Concat | Or | Repeat)?) -> State
+    def to_s: -> String
+  end
+  class Or < NFA
+    def nfa1: -> (Char | Concat | Or | Repeat)?
+    def nfa1=: (untyped) -> (Char | Concat | Or | Repeat)?
+    def nfa2: -> (Char | Concat | Or | Repeat)?
+    def nfa2=: (untyped) -> (Char | Concat | Or | Repeat)?
+    def initialize: ((Char | Concat | Or | Repeat)?, (Char | Concat | Or | Repeat)?) -> State
+    def to_s: -> String
+  end
+  class Repeat < NFA
+    def nfa: -> (Char | Concat | Or | Repeat)?
+    def nfa=: (untyped) -> (Char | Concat | Or | Repeat)?
+    def initialize: ((Char | Concat | Or | Repeat)?) -> State
+    def to_s: -> String
+  end
+  class Token
+    def type: -> (:char | :eof | :left_paren | :or | :repeat | :right_paren)
+    def type=: (untyped) -> (:char | :eof | :left_paren | :or | :repeat | :right_paren)
+    def value: -> nil
+    def value=: (untyped) -> nil
+    def initialize: (:char | :eof | :left_paren | :or | :repeat | :right_paren, nil) -> nil
+    def to_s: -> String
+  end
+  class Lexer
+    SPECIAL_CHARS: Hash[String, :left_paren | :or | :repeat | :right_paren]
+    def initialize: (untyped) -> Integer
+    def tokenize: -> Array[Token]
+  end
+  class ASTNode
+    def type: -> (:char | :concat | :or | :repeat)
+    def type=: (untyped) -> (:char | :concat | :or | :repeat)
+    def value: -> nil
+    def value=: (untyped) -> nil
+    def left: -> ASTNode?
+    def left=: (untyped) -> ASTNode?
+    def right: -> ASTNode?
+    def right=: (untyped) -> ASTNode?
+    def initialize: (:char | :concat | :or | :repeat, nil, ?ASTNode?, ?ASTNode?) -> ASTNode?
+    def to_s: -> String?
+  end
+  class Parser
+    def initialize: (Array[Token] | []) -> Integer
+    def parse: -> ASTNode?
+    def current_token: -> Token
+    def consume: (?(:char | :left_paren | :or | :repeat | :right_paren)?) -> Token
+    def parse_or: -> ASTNode?
+    def parse_concat: -> ASTNode?
+    def parse_repeat: -> ASTNode?
+    def parse_atom: -> ASTNode?
+  end
+  class ASTToNFA
+    def build: (ASTNode?) -> (Char | Concat | Or | Repeat)?
+    def build_char: (ASTNode) -> Char
+    def build_concat: (ASTNode?, ASTNode?) -> Concat
+    def build_or: (ASTNode?, ASTNode?) -> Or
+    def build_repeat: (ASTNode?) -> Repeat
+  end
+  class Evaluator
+    def nfa: -> (Char | Concat | Or | Repeat)?
+    def nfa=: (untyped) -> (Char | Concat | Or | Repeat)?
+    def initialize: ((Char | Concat | Or | Repeat)?) -> (Char | Concat | Or | Repeat)?
+    def match?: (untyped) -> bool
+    def epsilon_closure: (Set[untyped] | [State]) -> Set[untyped]
+  end
+  def initialize: (untyped) -> (Char | Concat | Or | Repeat)?
+  def match?: (untyped) -> bool
+  def compile: -> (Char | Concat | Or | Repeat)?
+end

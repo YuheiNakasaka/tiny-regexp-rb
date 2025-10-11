@@ -131,7 +131,7 @@ class RegexEngine
       '|' => :or,
       '*' => :repeat,
       '(' => :left_paren,
-      ')' => :right_paren,
+      ')' => :right_paren
     }
 
     def initialize(pattern)
@@ -140,15 +140,15 @@ class RegexEngine
     end
 
     def tokenize
-      tokens = []
+      tokens = [] # : Array[Token]
       while @pos < @pattern.length
         char = @pattern[@pos]
 
-        if SPECIAL_CHARS.key?(char)
-          tokens << Token.new(SPECIAL_CHARS[char], nil)
-        else
-          tokens << Token.new(:char, char)
-        end
+        tokens << if SPECIAL_CHARS.key?(char)
+                    Token.new(SPECIAL_CHARS[char], nil)
+                  else
+                    Token.new(:char, char)
+                  end
 
         @pos += 1
       end
@@ -171,7 +171,7 @@ class RegexEngine
     def to_s
       case @type
       when :char
-        value
+        value.to_s
       when :concat
         "#{@left}#{@right}"
       when :or
@@ -194,9 +194,8 @@ class RegexEngine
 
     def parse
       result = parse_or
-      if current_token.type != :eof
-        raise "Failed to parse"
-      end
+      raise 'Failed to parse' if current_token.type != :eof
+
       result
     end
 
@@ -208,9 +207,8 @@ class RegexEngine
 
     def consume(expected_type = nil)
       token = current_token
-      if expected_type && token.type != expected_type
-        raise "#{token.type} != #{expected_type}"
-      end
+      raise "#{token.type} != #{expected_type}" if expected_type && token.type != expected_type
+
       @pos += 1
       token
     end
@@ -228,11 +226,9 @@ class RegexEngine
     end
 
     def parse_concat
-      nodes = []
+      nodes = [] # : Array[ASTNode?]
 
-      while [:char, :left_paren].include?(current_token.type)
-        nodes << parse_repeat
-      end
+      nodes << parse_repeat while %i[char left_paren].include?(current_token.type)
 
       return nil if nodes.empty?
 
@@ -348,7 +344,7 @@ class RegexEngine
       closure = Set.new(states)
       stack = states.to_a
 
-      while !stack.empty?
+      until stack.empty?
         state = stack.pop
 
         state.get_transitions(nil).each do |next_state|
